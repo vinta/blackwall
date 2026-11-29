@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Changes
+
+- `system-trust` preset, on by default. Apple's `curl`, `git`, and `/usr/bin/python3` no longer fail certificate checks for sites whose root is missing from `/etc/ssl/cert.pem`, since their fallback to the system trust store can reach its Mach service now
+- A long `TMPDIR` no longer crashes the launch with `listen EINVAL`. The sandboxed command's `TMPDIR` is unchanged
+- With blackwall's stdout piped, the sandboxed command's stdout stays blocking, so a large write no longer fails with `EAGAIN` when the reader lags, and ansible starts
+
 ## v0.7.0 / 2026-11-15
 
 ### Breaking Changes
