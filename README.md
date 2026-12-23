@@ -250,6 +250,10 @@ blackwall --generate-signed-node
 
 Little Snitch then shows `node-blackwall`, an ad-hoc-signed copy of your `node` at `~/.blackwall/node-blackwall`. Blackwall runs in it on every launch, even with `--no-config`, until you delete it. Run `blackwall --generate-signed-node` again after upgrading Node.
 
+It also compiles `~/.blackwall/disclaim`, a small launcher that makes macOS treat `node-blackwall` as its own app, so one Little Snitch rule covers every terminal, instead of one rule per terminal, like `Terminal via node-blackwall`. This needs the Xcode Command Line Tools (`xcode-select --install`).
+
+macOS privacy permissions, like Full Disk Access, follow the same ownership: sandboxed commands no longer use the ones you gave your terminal, only the ones you give `node-blackwall`. To go back to your terminal's permissions, delete `~/.blackwall/disclaim`.
+
 </details>
 
 ## Threat Model

@@ -38,9 +38,39 @@ plant_stub() {
   plant_stub
 
   run -0 blackwall --generate-signed-node
-  assert_output "blackwall: generated $home/.blackwall/node-blackwall"
+  assert_line "blackwall: generated $home/.blackwall/node-blackwall"
+  assert_line "blackwall: generated $home/.blackwall/disclaim"
   run -0 codesign -dv "$home/.blackwall/node-blackwall"
   assert_output --partial "Signature=adhoc"
   run -0 "$home/.blackwall/node-blackwall" --version
   assert_output "$(node --version)"
+}
+
+@test "the signed copy is its own responsible process" {
+  run -0 blackwall --generate-signed-node
+  # In place of the signed copy, prints whether macOS holds it or its launcher responsible
+  cc -x c -o "$home/.blackwall/node-blackwall" - <<'C'
+#include <stdio.h>
+#include <unistd.h>
+pid_t responsibility_get_pid_responsible_for_pid(pid_t);
+int main(void) { puts(responsibility_get_pid_responsible_for_pid(getpid()) == getpid() ? "itself" : "launcher"); }
+C
+
+  run -0 blackwall --version
+  assert_output itself
+
+  rm "$home/.blackwall/disclaim"
+  run -0 blackwall --version
+  assert_output launcher
+}
+
+@test "--generate-signed-node without a C compiler still makes the signed copy" {
+  mkdir "$work/bin"
+  printf '#!/bin/sh\nexit 1\n' >"$work/bin/cc"
+  chmod +x "$work/bin/cc"
+
+  PATH=$work/bin:$PATH run -0 blackwall --generate-signed-node
+  assert_line "blackwall: generated $home/.blackwall/node-blackwall"
+  assert_line --partial "couldn't compile disclaim"
+  run -0 blackwall --version
 }
