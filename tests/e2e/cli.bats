@@ -143,3 +143,11 @@ setup() {
   run ! blackwall sh -c 'echo hi >page.txt && open page.txt'
   assert_output --partial "sandbox_extension_issue_file failed for"
 }
+
+@test "unix socket refused in a folder the sandbox can write" {
+  bind='import os, socket; socket.socket(socket.AF_UNIX).bind("s"); os.unlink("s")'
+  (cd "$proj" && python3 -c "$bind")
+
+  run ! blackwall python3 -c "$bind"
+  assert_output --partial "Operation not permitted"
+}
