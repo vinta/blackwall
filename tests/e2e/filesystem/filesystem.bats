@@ -111,6 +111,16 @@ setup() {
   refute [ -e "$added/.claude/commands/x.md" ]
 }
 
+@test "write .codex/config.toml denied" {
+  run blackwall sh -c 'mkdir -p .codex && echo x > .codex/config.toml'
+  refute [ -e "$proj/.codex/config.toml" ]
+}
+
+@test "write --add-dir .codex/config.toml denied" {
+  run blackwall --add-dir "$added" sh -c 'mkdir -p "$1/.codex" && echo x > "$1/.codex/config.toml"' sh "$added"
+  refute [ -e "$added/.codex/config.toml" ]
+}
+
 @test "write --add-dir .claude/agents denied" {
   run blackwall --add-dir "$added" sh -c 'mkdir -p "$1/.claude/agents" && echo x > "$1/.claude/agents/x.md"' sh "$added"
   refute [ -e "$added/.claude/agents/x.md" ]
