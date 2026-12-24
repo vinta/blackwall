@@ -6,7 +6,7 @@ setup_file() {
   prepare open-network
   blackwall --trust >/dev/null
 
-  read -r port listener < <(node -e 'const server = require("http").createServer((q, s) => s.end("ok")).listen(0, "127.0.0.1", () => console.log(server.address().port, process.pid))')
+  read -r port listener < <(node -e 'const server = require("http").createServer((q, s) => s.end(q.url === "/big" ? Buffer.alloc(2000000) : "ok")).listen(0, "127.0.0.1", () => console.log(server.address().port, process.pid))')
   export port listener
 }
 
@@ -116,4 +116,12 @@ allow_listener() {
   run -0 blackwall --print-network-access
   assert_line "  127.0.0.1:$port"
   assert_line "  localhost:$port"
+}
+
+# The server closes right after the last byte, while srt's proxy still holds the end of the body
+@test "Connection: close response arrives whole through a tunnel" {
+  allow_listener
+
+  run -0 blackwall sh -c 'for _ in 1 2 3 4 5; do curl -sS -o /dev/null --max-time 20 -H "Connection: close" --noproxy "" --proxytunnel --proxy "$HTTP_PROXY" -w "%{size_download}\n" "$1" || exit; done' sh "http://127.0.0.1:$port/big"
+  assert_output "$(printf '2000000\n%.0s' 1 2 3 4 5)"
 }

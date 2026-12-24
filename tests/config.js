@@ -5,6 +5,7 @@ import { addRange, addressInSet, LOOPBACK_RANGES, parseAddressRange } from "@ant
 import { matchesDomainPatternWithPort, splitDomainPatternPort } from "@anthropic-ai/sandbox-runtime/dist/sandbox/domain-pattern.js";
 import { canonicalizeHost } from "@anthropic-ai/sandbox-runtime/dist/sandbox/parent-proxy.js";
 import { createResolvedAddressGuard, localInterfaceAddresses } from "@anthropic-ai/sandbox-runtime/dist/sandbox/resolved-address-guard.js";
+import { closeAfterFlush } from "@anthropic-ai/sandbox-runtime/dist/sandbox/tls-terminate-proxy.js";
 import { SRT_REFUSED_CLASSES } from "../src/cli/commands/printNetworkAccess.js";
 import { PRESETS } from "../src/config/config.js";
 import { CONFIG_SCHEMA, configErrorMap } from "../src/config/schema.js";
@@ -19,7 +20,7 @@ const rejects = (config, message) => {
 };
 
 // Guards the srt dist/ internals that src/ imports at launch, outside srt's public index
-for (const fn of [addRange, addressInSet, parseAddressRange, matchesDomainPatternWithPort, splitDomainPatternPort, canonicalizeHost, createResolvedAddressGuard, localInterfaceAddresses]) {
+for (const fn of [addRange, addressInSet, parseAddressRange, matchesDomainPatternWithPort, splitDomainPatternPort, canonicalizeHost, closeAfterFlush, createResolvedAddressGuard, localInterfaceAddresses]) {
   assert.equal(typeof fn, "function");
 }
 assert.ok(Array.isArray(LOOPBACK_RANGES));
