@@ -20,10 +20,6 @@
 
 - Drop `.claude/settings.json` and `.claude/settings.local.json` from the `agent-files` preset only if srt denies them in `--add-dir` folders too: [srt #961](https://github.com/anthropics/sandbox-runtime/issues/961) asks for them in its mandatory deny paths, which cover only the current folder
 
-## Launch
-
-- Upstream to Claude Code: with `CLAUDE_CODE_PLUGIN_SEED_DIR`, a missing user-scope `installed_plugins.json` record is written with the marketplace HEAD version and an `installPath` nothing creates, and record sync only adds entries, so the version freezes and the loader falls back or hits `plugin-cache-miss` silently; managed-scope records heal. Blackwall merges the host record on each launch meanwhile (29b2570), relying on undocumented loader behavior
-
 ## Bugs
 
 - Drop `flushBeforeDestroy` in `src/sandbox/srt.js` once srt fixes issues #606 and #756 (PRs #377, #612, #781 open): its HTTP proxy ends a tunnel with `upstream.on('close', () => socket.destroy())`, which drops the bytes still queued for the client when the origin closes right after the body. Still in 0.0.84. Blackwall delays that `destroy()` through Node's `net.server.socket` diagnostics channel meanwhile; the `Connection: close` test in `open-network.bats` passes without it once srt is fixed. Its local-server repro is worth adding to #606
