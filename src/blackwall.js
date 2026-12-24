@@ -5,7 +5,7 @@ import { parseEnv } from "node:util";
 
 import { main } from "./cli/index.js";
 import { readIfExists } from "./config/config.js";
-import { HOME, SIGNED_NODE } from "./constants/paths.js";
+import { DISCLAIM, HOME, SIGNED_NODE } from "./constants/paths.js";
 
 // Seatbelt can't nest, and inside, ~/.blackwall is unreadable
 if (process.env.BLACKWALL_SANDBOX === "1") {
@@ -31,7 +31,10 @@ if (!noConfig) Object.assign(process.env, parseEnv(readIfExists(`${HOME}/.blackw
 if (!generateSignedNode && existsSync(SIGNED_NODE) && basename(process.execPath) !== basename(SIGNED_NODE)) {
   // Replaces this process in place, keeping its pid and stdio, so the terminal sees one process,
   // so that blackwall runs in signed node, not plain node
-  process.execve(SIGNED_NODE, [SIGNED_NODE, ...process.execArgv, ...process.argv.slice(1)]);
+  const command = [SIGNED_NODE, ...process.execArgv, ...process.argv.slice(1)];
+  // Through disclaim, firewall apps show node-blackwall itself, not the terminal app it was launched from
+  if (existsSync(DISCLAIM)) process.execve(DISCLAIM, [DISCLAIM, ...command]);
+  process.execve(SIGNED_NODE, command);
 }
 
 await main(process.argv.slice(2));

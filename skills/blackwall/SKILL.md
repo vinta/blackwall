@@ -86,7 +86,7 @@ npm install -g blackwall-sandbox                                   # Node.js 22.
 blackwall claude                                                   # or codex, or any command
 blackwall --add-dir ../other-repo claude
 blackwall --no-config npx some-tool                                # defaults only, ignores every config and .env file
-blackwall --generate-signed-node                                   # makes blackwall run as node-blackwall, for firewall rules
+blackwall --generate-signed-node                                   # makes blackwall run as node-blackwall, its own app to firewalls and macOS permissions
 blackwall --trust                                                  # in the project, after reviewing .blackwall/config.json
 ```
 

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Breaking Changes
+
+- `blackwall --generate-signed-node` also compiles `~/.blackwall/disclaim`, which makes `node-blackwall` its own app to macOS. Little Snitch shows `node-blackwall` in every terminal, so a rule like `Terminal via node-blackwall` no longer matches and you need one for `node-blackwall`. Privacy permissions you gave your terminal, like Full Disk Access, no longer reach sandboxed commands. Nothing changes until you run the command again, and deleting `~/.blackwall/disclaim` undoes it
+
 ### Changes
 
 - `system-trust` preset, on by default. Apple's `curl`, `git`, and `/usr/bin/python3` no longer fail certificate checks for sites whose root is missing from `/etc/ssl/cert.pem`, since their fallback to the system trust store can reach its Mach service now
