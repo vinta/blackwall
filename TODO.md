@@ -3,7 +3,7 @@
 ## Network
 
 - Upstream to srt: `canonicalizeHost` strips one trailing dot only, so `evil.com..` becomes `evil.com.` and misses a `deniedDomains` entry for `evil.com` while resolvers dial it as `evil.com`; and `.` becomes `""`, which `net.connect` dials as localhost and the resolved-address guard allows, over CONNECT, plain HTTP, and SOCKS5 alike, whenever an ask callback allows unknown hosts. `requireAsciiHost` would catch both but is on only in proxy-only mode and covers HTTP only. Blackwall's callback refuses both spellings (ac004ee) and passes `deniedDomains: []`, so only srt's own deny path, which Claude Code's sandbox uses, is affected. Still in 0.0.81 and on main
-- Upstream to srt: set `NODE_USE_ENV_PROXY=1` next to `GRPC_PROXY` in `sandbox-utils.js`, since Node's `fetch` ignores `HTTPS_PROXY` without it; srt PR #738 added it for Windows only. The node preset sets it meanwhile (42110fd)
+- Drop `NODE_USE_ENV_PROXY` from the node preset once srt sets it in its default mode on macOS: [srt #960](https://github.com/anthropics/sandbox-runtime/issues/960). Node's `fetch` ignores `HTTPS_PROXY` without it
 
 ## Git
 
