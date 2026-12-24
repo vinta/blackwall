@@ -14,13 +14,11 @@
 - Should blackwall allow setting srt config in `config.json`? Today `srt` takes only the two keys in `default-config.json`, and both configs can set them. Exposing a key means listing it with its default in `default-config.json`, so it shows in `--print-config`; its tier decides which config may set it
   - Both configs, can't widen the sandbox: `ignoreViolations` (suppresses violation reports, not enforcement)
   - User config only, which needs a user-only tier the schema lacks: `network.allowUnixSockets` (`/var/run/docker.sock` is host access, per srt's README); `network.allowMachLookup` (presets can already set it; a config key would add XPC services for 1Password CLI, Playwright, the iOS Simulator; same class as the trustd hole); `network.allowLocalBinding` (dev servers that bind a port inside the sandbox); `javaAgentJarPath` (a binary srt executes, so from a repo the sandbox would be the repo's own code)
-  - Never: `allowAppleEvents` (srt's README: removes code-execution isolation, user-level only); `network.allowAllUnixSockets` (disables socket blocking); `network.httpProxyPort`, `network.socksProxyPort` (srt stops filtering, the external proxy must); `network.mitmProxy`, `network.tlsTerminate`, `network.filterRequest` (interception, and `filterRequest` is a function); `network.parentProxy` (already set through `HTTP_PROXY`, see Known Limitations in the README); srt's own `network` and `filesystem` lists, which blackwall builds; `windows`
   - `git.safeDirectories` collides with the git preset's `GIT_CONFIG_COUNT`, see [#21](https://github.com/vinta/blackwall/issues/21). `credentials` is a feature of its own, see [#23](https://github.com/vinta/blackwall/issues/23)
 
 ## Filesystem
 
 - Upstream to srt: `getDangerousDirectories()` always denies writes to `.vscode`, `.idea`, `.claude/commands`, and `.claude/agents` but not `.claude/settings.json` (hooks, env, `apiKeyHelper`) or `.codex/hooks.json`, which a program executes with no model in between just the same. Ask for the settings and hook files only, since skills stay writable on purpose (see AGENTS.md). Blackwall's presets deny them meanwhile
-- Upstream to srt, macOS: an `allowRead` carve-out inside a `denyRead` folder stays denied (`denyRead: ["secrets"]`, `allowRead: ["secrets/public"]`, then `secrets/public/key` fails), though srt's README says `allowRead` wins. Seen on 0.0.79; recheck on 0.0.81 before filing
 
 ## Launch
 
