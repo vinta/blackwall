@@ -137,3 +137,9 @@ setup() {
   assert_output --partial $'allowed hosts:\n  *\ndenied hosts:\n  localhost\n'
   refute_line "  github.com"
 }
+
+# lsopen starts apps outside the sandbox
+@test "open refused for a file the sandbox can write" {
+  run ! blackwall sh -c 'echo hi >page.txt && open page.txt'
+  assert_output --partial "sandbox_extension_issue_file failed for"
+}
