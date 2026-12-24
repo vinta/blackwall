@@ -9,8 +9,8 @@ setup_suite() {
   # setup-node and the claude and codex installers put them outside every default grant. Seatbelt checks a link and its target separately, so grant both the PATH entry's folder and the install folder
   grants() { local path; path=$(command -v "$1"); printf '"%s","%s"' "$(dirname "$path")" "$(dirname "$(dirname "$(realpath "$path")")")"; }
 
-  # The codex adapter's ~/.codex/packages, where Codex's standalone installer links through a `current` folder, points into the stub HOME here
-  TOOL_GRANTS="$(grants node),$(grants claude),$(grants codex),\"$HOME/.codex/packages\""
+  # The adapters' own grants point into the stub HOME here, and both installers link through a folder inside them: ~/.local/share/claude/versions and ~/.codex/packages' `current`
+  TOOL_GRANTS="$(grants node),$(grants claude),$(grants codex),\"$HOME/.local/share/claude\",\"$HOME/.codex/packages\""
   export TOOL_GRANTS
 
   # Every deny check passes when the sandbox can't start at all, so stop here if it can't
