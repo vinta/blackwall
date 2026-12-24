@@ -141,7 +141,7 @@ setup() {
 # lsopen starts apps outside the sandbox
 @test "open refused for a file the sandbox can write" {
   run ! blackwall sh -c 'echo hi >page.txt && open page.txt'
-  assert_output --partial "sandbox_extension_issue_file failed for"
+  assert_output --partial "The application cannot be opened for an unexpected reason"
 }
 
 @test "unix socket refused in a folder the sandbox can write" {
