@@ -13,6 +13,7 @@
 - With blackwall's stdout piped, the sandboxed command's stdout stays blocking, so a large write no longer fails with `EAGAIN` when the reader lags, and ansible starts
 - A response no longer loses its end when the server closes the connection right after it. Python's `urllib` and Claude Code's WebFetch hit this often
 - Sandboxed commands can't write `.codex/config.toml` in the current or an `--add-dir` folder. An unsandboxed `codex` starts the MCP servers it lists once you trust the project. If you set `overrideDefaults.presets`, this needs `agent-files`
+- Upgrades srt to 0.0.84. Its changes are for Windows or for options blackwall doesn't set, so nothing changes on macOS
 
 ## v0.7.0 / 2026-11-15
 
