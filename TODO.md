@@ -2,12 +2,12 @@
 
 ## Network
 
-- Upstream to srt: `canonicalizeHost` strips one trailing dot only, so `evil.com..` becomes `evil.com.` and misses a `deniedDomains` entry for `evil.com` while resolvers dial it as `evil.com`; and `.` becomes `""`, which `net.connect` dials as localhost and the resolved-address guard allows, over CONNECT, plain HTTP, and SOCKS5 alike, whenever an ask callback allows unknown hosts. `requireAsciiHost` would catch both but is on only in proxy-only mode and covers HTTP only. Blackwall's callback refuses both spellings (ac004ee) and passes `deniedDomains: []`, so only srt's own deny path, which Claude Code's sandbox uses, is affected. Still in 0.0.81 and on main
+- Drop the empty-label check in `src/sandbox/srt.js` once srt refuses hosts like `evil.com..` and `.` itself: [srt #937](https://github.com/anthropics/sandbox-runtime/pull/937). Still in 0.0.84
 - Drop `NODE_USE_ENV_PROXY` from the node preset once srt sets it in its default mode on macOS: [srt #960](https://github.com/anthropics/sandbox-runtime/issues/960). Node's `fetch` ignores `HTTPS_PROXY` without it
 
 ## Git
 
-- Upstream the proxy-login fix to srt: `credential.http://localhost:<port>.helper=` next to `http.proxyAuthMethod=basic` in `GIT_CONFIG_PARAMETERS` (`sandbox-utils.js`), so other srt users stop persisting the proxy token, and `GIT_HTTP_PROXY_AUTHMETHOD=basic` as an env var beside it, since pre-commit's `no_git_env()` drops `GIT_CONFIG_PARAMETERS` and cloning hook repos then fails with `Proxy CONNECT aborted`. Blackwall's git preset handles the first locally through its `shell` line and the pre-commit preset the second
+- Drop the git preset's `shell` line and `GIT_CONFIG_VALUE_1`, and lower `GIT_CONFIG_COUNT` to 1, once srt keeps its proxy login out of credential helpers: [srt #891](https://github.com/anthropics/sandbox-runtime/pull/891). Keep `GIT_HTTP_PROXY_AUTHMETHOD=basic` in the pre-commit preset unless srt sets it too, since pre-commit's `no_git_env()` drops `GIT_CONFIG_PARAMETERS`, and cloning hook repos then fails with `Proxy CONNECT aborted`
 
 ## Config
 
