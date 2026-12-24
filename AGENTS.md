@@ -19,6 +19,7 @@
 ## srt
 
 - Imports from srt's `dist/` are internals outside its public index: guard each in `tests/config.js` and run e2e on every srt bump.
+- On every srt bump, check [#27](https://github.com/vinta/blackwall/issues/27) for workarounds srt has fixed, and add new ones there.
 - Never let a config file set these srt settings, though blackwall itself may: `allowAppleEvents` (starts apps outside the sandbox); `network.allowAllUnixSockets`; `network.httpProxyPort` and `network.socksProxyPort` (srt stops filtering); `network.mitmProxy`, `network.tlsTerminate`, and `network.filterRequest` (interception); `network.parentProxy` (`HTTP_PROXY` sets it); srt's own `network` and `filesystem` lists, which blackwall builds.
 
 ## Tests
