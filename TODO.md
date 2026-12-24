@@ -18,7 +18,7 @@
 
 ## Filesystem
 
-- Upstream to srt: `getDangerousDirectories()` always denies writes to `.vscode`, `.idea`, `.claude/commands`, and `.claude/agents` but not `.claude/settings.json` (hooks, env, `apiKeyHelper`) or `.codex/hooks.json`, which a program executes with no model in between just the same. Ask for the settings and hook files only, since skills stay writable on purpose (see AGENTS.md). Blackwall's presets deny them meanwhile
+- Drop `.claude/settings.json` and `.claude/settings.local.json` from the `agent-files` preset only if srt denies them in `--add-dir` folders too: [srt #961](https://github.com/anthropics/sandbox-runtime/issues/961) asks for them in its mandatory deny paths, which cover only the current folder
 
 ## Launch
 
