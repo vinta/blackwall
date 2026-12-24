@@ -292,7 +292,7 @@ A finding counts when the sandboxed command alone gets past this, with no help f
 
 </details>
 
-Also see: [TODO.md](TODO.md) for open gaps and plans
+Also see: [issues](https://github.com/vinta/blackwall/issues) for open gaps and plans
 
 ## License
 
